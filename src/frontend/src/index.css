@@ -1,0 +1,429 @@
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/assets/fonts/BricolageGrotesque.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 200 800;
+}
+
+@font-face {
+  font-family: "General Sans";
+  src: url("/assets/fonts/GeneralSans.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 200 700;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 1 0 0;
+    --foreground: 0.12 0.01 240;
+    --card: 0.98 0 0;
+    --card-foreground: 0.12 0.01 240;
+    --popover: 0.98 0 0;
+    --popover-foreground: 0.12 0.01 240;
+    --primary: 0.25 0.02 240;
+    --primary-foreground: 1 0 0;
+    --secondary: 0.95 0 0;
+    --secondary-foreground: 0.12 0.01 240;
+    --muted: 0.96 0 0;
+    --muted-foreground: 0.45 0.02 240;
+    --accent: 0.72 0.18 220;
+    --accent-foreground: 1 0 0;
+    --destructive: 0.65 0.22 30;
+    --destructive-foreground: 0.98 0 0;
+    --border: 0.88 0.01 240;
+    --input: 0.96 0.005 240;
+    --ring: 0.25 0.02 240;
+    --radius: 0.75rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: "General Sans", sans-serif;
+    background-color: #ffffff;
+  }
+}
+
+/* ─── digit units ─── */
+.countdown-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  position: relative;
+}
+
+/* The dark glass panel */
+.digit-panel {
+  position: relative;
+  background: linear-gradient(
+    160deg,
+    oklch(0.135 0.018 240) 0%,
+    oklch(0.105 0.012 240) 100%
+  );
+  border: 1px solid oklch(0.24 0.025 240 / 0.7);
+  border-radius: 18px;
+  padding: 24px 32px 20px;
+  box-shadow:
+    0 0 40px oklch(0.12 0.02 240 / 0.08),
+    0 24px 64px oklch(0 0 0 / 0.18),
+    0 8px 20px oklch(0 0 0 / 0.12),
+    inset 0 1px 0 oklch(1 0 0 / 0.08),
+    inset 0 -1px 0 oklch(0 0 0 / 0.3);
+  transition: box-shadow 0.4s ease;
+}
+
+.digit-panel.running {
+  box-shadow:
+    0 0 50px oklch(0.12 0.02 240 / 0.1),
+    0 24px 64px oklch(0 0 0 / 0.2),
+    0 8px 20px oklch(0 0 0 / 0.14),
+    inset 0 1px 0 oklch(1 0 0 / 0.09),
+    inset 0 -1px 0 oklch(0 0 0 / 0.3);
+}
+
+/* ─── Flip animation container ─── */
+.countdown-digit-wrap {
+  /* font-size here so em units resolve correctly for the digit child */
+  font-size: clamp(88px, 16vw, 168px);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  /* 1.05em now resolves against the large font-size above */
+  height: 1.05em;
+  perspective: 600px;
+}
+
+.countdown-digit {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 800;
+  /* inherit the font-size from the wrapper */
+  font-size: 1em;
+  line-height: 1;
+  color: #eef5ff;
+  letter-spacing: -0.04em;
+  text-shadow: 0 0 8px oklch(0.95 0.05 220 / 0.9), 0 0 28px
+    oklch(0.72 0.18 220 / 0.55), 0 0 70px oklch(0.72 0.18 220 / 0.25);
+  user-select: none;
+  display: block;
+  position: relative;
+  z-index: 1;
+}
+
+/* Flip-in animation: new digit flips in from above */
+@keyframes flip-in {
+  0% {
+    transform: rotateX(-90deg);
+    opacity: 0;
+  }
+  60% {
+    transform: rotateX(8deg);
+    opacity: 1;
+  }
+  100% {
+    transform: rotateX(0deg);
+    opacity: 1;
+  }
+}
+
+.digit-slide {
+  animation: flip-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: center top;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+/* Label sits below the panel */
+.countdown-label {
+  font-family: "General Sans", sans-serif;
+  font-size: clamp(9px, 1.2vw, 12px);
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: oklch(0.52 0.02 240);
+  margin-top: 14px;
+}
+
+/* ─── Separator ─── */
+.countdown-separator {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 800;
+  font-size: clamp(40px, 7vw, 88px);
+  line-height: 1;
+  color: oklch(0.22 0.02 240 / 0.4);
+  margin-bottom: 26px;
+  align-self: flex-end;
+  padding-bottom: 0.1em;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.countdown-separator.pulse {
+  animation: sep-pulse 1s ease-in-out infinite;
+}
+
+@keyframes sep-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* ─── Event label badge ─── */
+.countdown-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 20px;
+  border-radius: 999px;
+  border: 1px solid oklch(0.22 0.02 240 / 0.25);
+  background: oklch(0.12 0.02 240 / 0.05);
+  font-family: "General Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: oklch(0.25 0.02 240);
+}
+
+.countdown-badge::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: oklch(0.25 0.02 240);
+  flex-shrink: 0;
+  animation: dot-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes dot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* ─── Form card ─── */
+.countdown-card {
+  background: #ffffff;
+  border: 1px solid oklch(0.88 0.01 240);
+  border-radius: 20px;
+  padding: 32px;
+  box-shadow: 0 4px 24px oklch(0 0 0 / 0.06), inset 0 1px 0 oklch(1 0 0 / 0.8);
+}
+
+/* ─── Inputs ─── */
+.countdown-input {
+  background: oklch(0.975 0 0);
+  border: 1px solid oklch(0.86 0.01 240);
+  color: oklch(0.15 0.01 240);
+  caret-color: oklch(0.25 0.02 240);
+  outline: none;
+  font-family: "General Sans", sans-serif;
+  font-size: 0.875rem;
+  border-radius: 10px;
+  padding: 11px 15px;
+  width: 100%;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  color-scheme: light;
+}
+
+.countdown-input:focus {
+  border-color: oklch(0.35 0.02 240);
+  box-shadow: 0 0 0 3px oklch(0.25 0.02 240 / 0.08);
+}
+
+.countdown-input::placeholder {
+  color: oklch(0.68 0.01 240);
+}
+
+/* ─── Buttons ─── */
+.btn-primary {
+  background: oklch(0.18 0.02 240);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  font-family: "General Sans", sans-serif;
+  font-weight: 700;
+  font-size: 0.875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 13px 32px;
+  box-shadow: 0 4px 16px oklch(0.12 0.02 240 / 0.3);
+  transition: all 0.2s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: oklch(0.25 0.02 240);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px oklch(0.12 0.02 240 / 0.35);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-primary:disabled {
+  background: oklch(0.88 0.01 240);
+  color: oklch(0.62 0.01 240);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: oklch(0.48 0.02 240);
+  border: 1px solid oklch(0.84 0.01 240);
+  border-radius: 10px;
+  font-family: "General Sans", sans-serif;
+  font-weight: 600;
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 13px 32px;
+  transition: all 0.2s ease;
+}
+
+.btn-ghost:hover {
+  border-color: oklch(0.55 0.02 240);
+  color: oklch(0.25 0.02 240);
+  background: oklch(0.96 0 0);
+}
+
+.btn-submit {
+  background: oklch(0.18 0.02 240);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  font-family: "General Sans", sans-serif;
+  font-weight: 700;
+  font-size: 0.875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 13px 28px;
+  width: 100%;
+  margin-top: 6px;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 16px oklch(0.12 0.02 240 / 0.25);
+}
+
+.btn-submit:hover:not(:disabled) {
+  background: oklch(0.25 0.02 240);
+  box-shadow: 0 6px 20px oklch(0.12 0.02 240 / 0.3);
+}
+
+.btn-submit:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ─── Times Up ─── */
+.times-up-text {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 800;
+  font-size: clamp(52px, 11vw, 104px);
+  color: oklch(0.15 0.02 240);
+  letter-spacing: -0.04em;
+}
+
+/* ─── Typography helpers ─── */
+.header-eyebrow {
+  font-family: "General Sans", sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: oklch(0.62 0.015 240);
+  margin-bottom: 12px;
+}
+
+.header-title {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 800;
+  font-size: clamp(26px, 4.5vw, 44px);
+  letter-spacing: -0.03em;
+  color: oklch(0.12 0.015 240);
+  line-height: 1.1;
+}
+
+.badge-placeholder {
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: oklch(0.68 0.01 240);
+}
+
+.times-up-label {
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: oklch(0.52 0.02 240);
+}
+
+/* ─── Section divider ─── */
+.section-rule {
+  width: 100%;
+  max-width: 320px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    oklch(0.82 0.01 240) 30%,
+    oklch(0.82 0.01 240) 70%,
+    transparent 100%
+  );
+  margin: 0 auto;
+}
+
+.card-eyebrow {
+  font-family: "General Sans", sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: oklch(0.55 0.015 240);
+  margin-bottom: 22px;
+}
+
+.field-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: oklch(0.42 0.02 240);
+}
+
+.footer-text {
+  font-size: 11px;
+  color: oklch(0.62 0.01 240);
+  letter-spacing: 0.04em;
+}
+
+.footer-link {
+  color: oklch(0.42 0.04 240);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.footer-link:hover {
+  color: oklch(0.18 0.02 240);
+}
